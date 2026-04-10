@@ -1,0 +1,134 @@
+<div class="page-container">
+
+  <div class="alert alert-success" *ngIf="sucesso">
+    {{ sucesso }}
+    <button class="alert-close" (click)="sucesso = ''">×</button>
+  </div>
+  <div class="alert alert-error" *ngIf="erro">
+    {{ erro }}
+    <button class="alert-close" (click)="erro = ''">×</button>
+  </div>
+
+  <!-- Painel: campos iguais à tela de Propostas (sempre visíveis) -->
+  <div class="panel">
+    <h2 class="panel-title">Contratações</h2>
+    <div class="panel-body">
+      <div class="form-row">
+        <div class="form-field">
+          <label>PropostaId</label>
+          <input type="text" [value]="propostaSelecionada?.propostaId ?? '-'" disabled class="mono-sm" />
+        </div>
+        <div class="form-field">
+          <label>Cliente</label>
+          <input type="text" [value]="propostaSelecionada?.clienteNome ?? '-'" disabled />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Valor Cobertura (R$)</label>
+          <input type="text" [value]="propostaSelecionada ? formatarValor(propostaSelecionada.valorCobertura) : '-'" disabled />
+        </div>
+        <div class="form-field">
+          <label>Status</label>
+          <select [ngModel]="propostaSelecionada?.status" disabled class="dropdown-status" name="statusContratacoes">
+            <option *ngFor="let n of statusNumeros" [ngValue]="n">{{ labelStatus(n) }}</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Última Atualização</label>
+          <input type="text" [value]="formatarData(propostaSelecionada?.dataAtualizacao)" disabled />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Data Contratação</label>
+          <input type="text" [value]="formatarData(propostaSelecionada?.dataContratacao)" disabled />
+        </div>
+        <div class="form-field">
+          <label>Nº Contrato</label>
+          <input type="text" [value]="propostaSelecionada?.numeroContrato || '-'" disabled class="mono-sm" />
+        </div>
+      </div>
+      <div class="form-actions" *ngIf="propostaSelecionada">
+        <button
+          class="btn-primary"
+          title="Contratar proposta (somente se status for Aprovada)"
+          (click)="abrirModalContratar()"
+          [disabled]="contratandoId !== null || (propostaSelecionada.status !== 2)"
+        >
+          <span *ngIf="contratandoId !== propostaSelecionada.propostaId">Contratar</span>
+          <span *ngIf="contratandoId === propostaSelecionada.propostaId" class="spinner-sm"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Painel: Lista -->
+  <div class="panel">
+    <div class="panel-title">
+      <span>Lista de propostas para contratação</span>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" [(ngModel)]="filtro" placeholder="Buscar por ID, nome ou status" (ngModelChange)="aplicarFiltro()" />
+      </div>
+    </div>
+    <p class="panel-hint">Somente propostas Aprovadas podem ser contratadas.</p>
+
+    <div class="table-wrapper">
+      <table class="data-table data-table-contratacoes">
+        <thead>
+          <tr>
+            <th class="col-proposta-id">PropostaId</th>
+            <th class="col-cliente">Cliente</th>
+            <th class="col-valor">Valor Cobertura</th>
+            <th class="col-status">Status</th>
+            <th class="col-ultima-atualizacao">Última Atualização</th>
+            <th class="col-data-contratacao">Data Contratação</th>
+            <th class="col-numero-contrato">Nº Contrato</th>
+            <th class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="loading-row" *ngIf="carregando">
+            <td colspan="8"><span class="spinner-dark"></span> Carregando...</td>
+          </tr>
+          <tr class="empty-row" *ngIf="!carregando && (propostasFiltradas$ | async)?.length === 0">
+            <td colspan="8">Nenhuma proposta encontrada.</td>
+          </tr>
+          <tr *ngFor="let p of (propostasFiltradas$ | async) ?? []; trackBy: trackByPropostaId" (click)="selecionarProposta(p)" [class.row-selected]="propostaSelecionada?.propostaId === p.propostaId" class="row-clickable">
+            <td class="mono-sm">{{ p.propostaId }}</td>
+            <td>{{ p.clienteNome }}</td>
+            <td>{{ formatarValor(p.valorCobertura) }}</td>
+            <td>
+              <span class="badge" [ngClass]="getStatusClass(p.status)">
+                {{ labelStatus(p.status) }}
+              </span>
+            </td>
+            <td>{{ formatarData(p.dataAtualizacao) }}</td>
+            <td>{{ p.dataContratacao ? formatarData(p.dataContratacao) : '-' }}</td>
+            <td class="mono-sm">{{ p.numeroContrato || '-' }}</td>
+            <td class="col-actions">
+              <button
+                class="btn-icon btn-edit"
+                title="Editar"
+                (click)="$event.stopPropagation(); selecionarProposta(p)"
+              >✏️</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal de confirmação de contratação -->
+  <app-confirm-modal
+    *ngIf="modalContratarAberto"
+    titulo="Confirmar contratação"
+    [mensagem]="mensagemModalContratar"
+    labelConfirmar="Contratar"
+    labelCancelar="Cancelar"
+    tipo="confirmar"
+    (confirmar)="confirmarContratar()"
+    (cancelar)="fecharModalContratar()"
+  ></app-confirm-modal>
+</div>

@@ -1,0 +1,38 @@
+.table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.data-table-contratacoes {
+  min-width: 900px;
+}
+
+.col-proposta-id { min-width: 140px; }
+.col-cliente { min-width: 120px; }
+.col-valor { min-width: 110px; }
+.col-status { min-width: 100px; }
+.col-ultima-atualizacao { min-width: 140px; }
+.col-data-contratacao { min-width: 130px; }
+.col-numero-contrato { min-width: 100px; }
+.col-actions { min-width: 100px; }
+
+.resultado-panel {
+  border-top: 1px solid #e0e0e0;
+  overflow-x: auto;
+}
+
+.mono-sm {
+  font-family: monospace;
+  font-size: 11px;
+  color: #666;
+}
+
+.row-clickable {
+  cursor: pointer;
+}
+
+.row-selected {
+  background: #e3f2fd !important;
+  outline: 2px solid #3d7fc1;
+  outline-offset: -2px;
+}
